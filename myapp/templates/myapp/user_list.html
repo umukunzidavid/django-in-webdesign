@@ -1,0 +1,11 @@
+<!-- base.html: add to the menu -->
+<a href="{% url 'post_list' %}">Posts</a>
+<!-- user_list.html: new column header -->
+<th>Posts</th>
+<!-- user_list.html: new cell in each row -->
+<td>
+<a href="{% url 'user_posts' u.id %}">{{ u.posts.count }} post(s)</a>
+</td>
+{% for user in users %}
+    <a href="{% url 'user_posts' user.id%}">{{ user.username }}</a>
+{% endfor %}

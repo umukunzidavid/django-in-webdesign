@@ -1,0 +1,60 @@
+from django.shortcuts import render,redirect,get_object_or_404
+from django.http import HttpResponse
+from django.contrib.auth.models import User
+from .models import post
+from .forms import PostForm
+
+# Create your views here.
+def hello(request):
+    return render(request,'myapp/hello.html')
+def post_list(request):
+    posts = post.objects.select_related("author")
+    context={"posts": posts}
+    return render(request,"myapp/post_list.html", context)
+def user_posts(request, user_id):
+    author = get_object_or_404(User, pk=user_id)
+    posts = author.post.all()
+    context = {"author": author, "posts": posts}
+    return render(request, "myapp/user_posts.html", context)
+def post_detail(request, pk):
+    Post = get_object_or_404(post, pk=pk)
+    context = {"Post": Post}
+    return render(request, "myapp/post_detail.html", context)
+def post_create(request, user_id):
+    author = get_object_or_404(User, pk=user_id)
+    if request.method == "POST":
+        form = PostForm(request.POST)
+        if form.is_valid():
+            Post = form.save(commit=False)
+            Post.author = author
+            Post.save()
+            return redirect("post_detail", pk=Post.pk)
+    else:
+        form =PostForm()
+
+    context = {"form": form, "action": "write", "author": author}
+    return render(request, "myapp/post_form.html", context)
+def post_update(request, pk):
+    Post = get_object_or_404(post, pk=pk)
+    if request.method == "POST":
+        form = PostForm(request.POST, instance=Post)
+        if form.is_valid():
+            form.save()
+            return redirect("post_detail", pk=Post.pk)
+    else:
+        form = PostForm(instance=Post)
+
+    context = {"form": form, "action": "Update", "author": Post.author}
+    return render(request, "myapp/post_form.html", context)
+def post_delete(request, pk):
+    Post = get_object_or_404(post,pk=pk)
+    if request.method =="POST":
+        author_id= Post.author.pk 
+        Post.delete()
+        return redirect("user_posts", user_id=author_id)
+    context = {"post": Post}
+    return render(request, "myapp/post_delete.html", context)
+       
+def user_list(request):
+    users = User.objects.all()
+    return  render(request, "myapp/user_list.html", {" users": users})   
