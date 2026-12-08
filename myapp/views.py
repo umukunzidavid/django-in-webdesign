@@ -1,8 +1,8 @@
 from django.shortcuts import render,redirect,get_object_or_404
 from django.http import HttpResponse
 from django.contrib.auth.models import User
-from .models import post
-from .forms import PostForm
+from .models import post,Tag
+from .forms import PostForm,TagForm
 
 # Create your views here.
 def hello(request):
@@ -28,6 +28,7 @@ def post_create(request, user_id):
             Post = form.save(commit=False)
             Post.author = author
             Post.save()
+            Post.save_m2m()
             return redirect("post_detail", pk=Post.pk)
     else:
         form =PostForm()
@@ -57,4 +58,23 @@ def post_delete(request, pk):
        
 def user_list(request):
     users = User.objects.all()
-    return  render(request, "myapp/user_list.html", {" users": users})   
+    return  render(request, "myapp/user_list.html", {" users": users}) 
+def tag_list(request):
+    tags = Tag.objects.all()
+    return render(request, "myapp/tag_list.html", {"tags": tags})
+
+def tag_create(request):
+    if request.method =="POST":
+        form = TagForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("tag_list")
+    else:
+        form = TagForm()
+    return render(request, "myapp/tag_form.html",{"form": form})
+def tag_detail(request, pk):
+    tag=get_object_or_404(Tag, pk=pk)
+    posts = tag.posts.select_related("author")
+    context = {"tag": tag, "posts": posts}
+    return render(request, "myapp/tag_detail.html", context)    
+
