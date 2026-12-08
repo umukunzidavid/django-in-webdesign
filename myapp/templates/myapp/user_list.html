@@ -1,11 +1,37 @@
-<!-- base.html: add to the menu -->
-<a href="{% url 'post_list' %}">Posts</a>
-<!-- user_list.html: new column header -->
-<th>Posts</th>
-<!-- user_list.html: new cell in each row -->
-<td>
-<a href="{% url 'user_posts' u.id %}">{{ u.posts.count }} post(s)</a>
-</td>
-{% for user in users %}
-    <a href="{% url 'user_posts' user.id%}">{{ user.username }}</a>
-{% endfor %}
+{% extends "myapp/base.html" %}
+{% block title %}users{% endblock %}
+{% block content %}
+<h2> All users</h2>
+<table>
+    <tr>
+        <th>username</th>
+        <th>Email</th>
+        <th>Profile</th>
+        <th>Posts</th>
+    </tr>
+
+{% for u in users %}
+<tr>
+    <td>{{ u.username }}</td>
+    <td>{{u.email }}</td>
+    <td>
+        {%if u.profile %}
+        &#10003; <a href="{% url 'profile_detail' u.profile.pk %}">View</a>
+        {% else %}
+        &#10007; <a href="{% url 'profile_create' u.id %}">Create</a>
+        {% endif%}
+    </td>
+    <td> 
+        <a href="{% url 'user_posts' u.id %}">{{ u.posts.count }} post(s)</a> 
+    </td>
+    </tr>
+        {% empty %}
+    <tr>
+        <td> No users yet. Add some in admin.</td>
+        <td> 
+        <a href="{% url 'user_posts' u.id %}">{{ u.posts.count }} post(s)</a> 
+    </td>
+    </tr>
+    {% endfor %}
+{% endblock %}
+
